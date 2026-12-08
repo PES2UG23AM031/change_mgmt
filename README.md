@@ -17,8 +17,8 @@ This repository contains the source code and documentation for the Change manage
 
 ## 🧑‍💻 Development Team (Geethika Annam)
 
-- [@pes2ug23am039](https://github.com/pes2ug23am039) - Scrum Master
-- [@PES2UG23AM031](https://github.com/PES2UG23AM031) - Developer Team
+- [@pes2ug23am039](https://github.com/pes2ug23am039) - Developer Team
+- [@PES2UG23AM031](https://github.com/PES2UG23AM031) - Scrum Master
 - [@pes2ug23am022](https://github.com/pes2ug23am022) - Developer Team
 - [@PES2UG23AM033](https://github.com/PES2UG23AM033) - Developer Team
 
