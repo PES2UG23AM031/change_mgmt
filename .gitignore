@@ -1,20 +1,12 @@
-# macOS
-.DS_Store
-
-# Editors
-.vscode/
-
-# Python
-**/__pycache__/
-*.pyc
+__pycache__/
+*.py[cod]
 .venv/
 venv/
-ENV/
-env/
-
-# Node
+instance/
+*.db
+.pytest_cache/
 node_modules/
-
-# Local artifacts
+dist/
+.env
 reports/
-uploads/
+.DS_Store

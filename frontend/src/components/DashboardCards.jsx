@@ -1,99 +1,44 @@
 import React, { useEffect, useState } from "react";
-import api from "../api/api";
-import "./DashboardCards.css";
-
-export default function DashboardCards() {
-  const [data, setData] = useState(null);
-
-  useEffect(() => {
-    api
-      .get("/dashboard/overview")
-      .then((res) => setData(res.data))
-      .catch(() => setData(null));
-  }, []);
-
-  if (!data) return <p>Loading overview...</p>;
-
-  return (
-    <div className="card-container">
-
-      {/* TOTAL ISSUES */}
-      <div className="stat-card blue">
-        <div className="icon">📊</div>
-        <h3>Total Issues</h3>
-        <p className="count">{data.total_issues}</p>
-      </div>
-
-      {/* ASSIGNED */}
-      <div className="stat-card green">
-        <div className="icon">🧑‍💻</div>
-        <h3>Assigned</h3>
-        <p className="count">{data.assigned}</p>
-      </div>
-
-      {/* UNASSIGNED */}
-      <div className="stat-card red">
-        <div className="icon">❗</div>
-        <h3>Unassigned</h3>
-        <p className="count">{data.unassigned}</p>
-      </div>
-
-      {/* SLA BREACHED */}
-      <div className="stat-card orange">
-        <div className="icon">⏳</div>
-        <h3>SLA Breached</h3>
-        <p className="count">{data.sla_breakdown?.BREACHED || 0}</p>
-      </div>
-
-import { useEffect, useState } from "react";
 import { getIssues } from "../api/api";
 
 export default function DashboardCards() {
-  const [counts, setCounts] = useState({ OPEN: 0, IN_PROGRESS: 0, DONE: 0 });
-  const [err, setErr] = useState("");
+  const [counts, setCounts] = useState({
+    TOTAL: 0,
+    OPEN: 0,
+    IN_PROGRESS: 0,
+    BREACHED: 0,
+  });
 
   useEffect(() => {
-    (async () => {
-      try {
-        const data = await getIssues();
-        const c = { OPEN: 0, IN_PROGRESS: 0, DONE: 0 };
-        (data || []).forEach((it) => {
-          const s = (it.status || "OPEN").toUpperCase();
-          if (c[s] !== undefined) c[s] += 1;
+    getIssues()
+      .then((data) => {
+        const list = Array.isArray(data) ? data : [];
+        const next = { TOTAL: list.length, OPEN: 0, IN_PROGRESS: 0, BREACHED: 0 };
+        list.forEach((it) => {
+          if (it.status === "OPEN") next.OPEN += 1;
+          if (it.status === "IN_PROGRESS") next.IN_PROGRESS += 1;
+          if (it.sla_state === "BREACHED") next.BREACHED += 1;
         });
-        setCounts(c);
-      } catch (e) {
-        console.error(e);
-        setErr("Failed to load issues.");
-      }
-    })();
+        setCounts(next);
+      })
+      .catch(() => {});
   }, []);
 
-  return (
-    <div>
-      {err ? <p style={{ color: "crimson" }}>{err}</p> : null}
-      <div className="grid">
-        <Stat title="Open" value={counts.OPEN} />
-        <Stat title="In-Progress" value={counts.IN_PROGRESS} />
-        <Stat title="Done" value={counts.DONE} />
-      </div>
-      <style>{`
-        .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
-      `}</style>
-    </div>
-  );
-}
+  const cards = [
+    { label: "Total Issues", value: counts.TOTAL },
+    { label: "Open", value: counts.OPEN },
+    { label: "In Progress", value: counts.IN_PROGRESS },
+    { label: "SLA Breached", value: counts.BREACHED },
+  ];
 
-function Stat({ title, value }) {
   return (
-    <div className="stat">
-      <div className="label">{title}</div>
-      <div className="value">{value}</div>
-      <style>{`
-        .stat { background:#fff; padding:18px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.06); text-align:center; }
-        .label { font-size:14px; opacity:.8; margin-bottom:6px; }
-        .value { font-size:28px; font-weight:800; }
-      `}</style>
+    <div className="reports-grid" style={{ marginBottom: 16 }}>
+      {cards.map((card) => (
+        <div className="card" key={card.label}>
+          <div style={{ fontSize: 13, color: "#64748b" }}>{card.label}</div>
+          <div style={{ fontSize: 28, fontWeight: 700 }}>{card.value}</div>
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # backend/src/models.py
 """SQLAlchemy models for the Change Management backend."""
-# pylint: disable=missing-class-docstring,too-few-public-method
+# pylint: disable=missing-class-docstring,too-few-public-methods
 
 from datetime import datetime
 from enum import Enum

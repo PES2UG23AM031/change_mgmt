@@ -1,121 +1,104 @@
-# Change management software
+# Automated Change Management & SLA Tracking System
 
-**Project ID:** P05  
-**Course:** UE23CS341A  
-**Academic Year:** 2025  
-**Semester:** 5th Sem  
-**Campus:** EC  
-**Branch:** AIML  
-**Section:** A  
-**Team:** Geethika Annam
+![CI](https://github.com/PES2UG23AM031/change_mgmt/actions/workflows/backend-ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.0-000000?logo=flask&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=0f172a)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-ORM-D71F00)
 
-## 📋 Project Description
+Full-stack issue & change-request tracking web application built with **React**, **Python (Flask)**, **SQLAlchemy (SQLite/MySQL)**, and automated **GitHub Actions CI/CD**. Developed for **UE23CS341A (Software Engineering)** at **PES University**, where I served as **Scrum Master** for a 4-person engineering team.
 
-A typical issue management software: creata change requests, assign them to engineers, get them resolved, and track them to closure
+## Key Features
 
-This repository contains the source code and documentation for the Change management software project, developed as part of the UE23CS341A course at PES University.
+- **Issue Lifecycle & Collaboration** — Create change requests with priority levels (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), update workflow statuses (`OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`, `REOPENED`), post comments, and track every change in an `AuditLog`.
+- **Automated SLA Breach Scanning** — Evaluates open issues against due deadlines and classifies each ticket as `ON_TRACK`, `AT_RISK`, or `BREACHED` via `POST /api/sla/scan`.
+- **Notifications** — Automatic event notifications with per-user read tracking (`/api/notifications`).
+- **Analytics & CSV Export** — Priority, status, and SLA breakdown endpoints plus downloadable CSV report generation (`/api/reports/export`).
+- **CI/CD Pipeline** — GitHub Actions workflow running `pytest` with coverage, `pylint` static analysis, `bandit` security checks, and frontend login verification (`vitest`) + production build (`vite build`).
 
-## 🧑‍💻 Development Team (Geethika Annam)
+## REST API Overview
 
-- [@pes2ug23am039](https://github.com/pes2ug23am039) - Developer Team
-- [@PES2UG23AM031](https://github.com/PES2UG23AM031) - Scrum Master
-- [@pes2ug23am022](https://github.com/pes2ug23am022) - Developer Team
-- [@PES2UG23AM033](https://github.com/PES2UG23AM033) - Developer Team
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Service health check |
+| `GET` | `/api/issues` | List issues (supports `?status=` and `?priority=` filters) |
+| `POST` | `/api/issues` | Create a new issue with automatic SLA due timestamp |
+| `GET` | `/api/issues/<id>` | Fetch issue details and comments |
+| `PATCH` | `/api/issues/<id>/status` | Transition workflow status and record audit log |
+| `POST` | `/api/issues/<id>/comments` | Add a comment to an issue |
+| `DELETE` | `/api/issues/<id>` | Delete an issue and dependent comments |
+| `POST` | `/api/sla/scan` | Recalculate SLA states (`ON_TRACK`, `AT_RISK`, `BREACHED`) |
+| `GET` | `/api/reports/priority` | Issue counts grouped by priority |
+| `GET` | `/api/reports/status` | Issue counts grouped by status |
+| `GET` | `/api/reports/sla` | Issue counts grouped by SLA state |
+| `GET` | `/api/reports/export` | Export all issues as CSV (`cms_report.csv`) |
+| `GET` | `/api/notifications` | Fetch recent notifications (optional `?user_id=`) |
+| `POST` | `/api/notifications/mark-read` | Mark a notification as read |
 
-## 👨‍🏫 Teaching Assistant
+## Project Structure
 
-- [@ApekshaMathapati](https://github.com/ApekshaMathapati)
-- [@swathanthrashree](https://github.com/swathanthrashree)
-- [@Neha20704](https://github.com/Neha20704)
-- [@atulpatra28](https://github.com/atulpatra28)
-- [@arpitguptaitis](https://github.com/arpitguptaitis)
-
-## 👨‍⚖️ Faculty Supervisor
-
-- *No valid faculty GitHub username found*
-
-
-## 🚀 Getting Started
-
-### Prerequisites
-- [List your prerequisites here]
-
-### Installation
-1. Clone the repository
-   ```bash
-   git clone https://github.com/pestechnology/PESU_EC_AIML_A_P05_Change_management_software_Geethika-Annam.git
-   cd PESU_EC_AIML_A_P05_Change_management_software_Geethika-Annam
-   ```
-
-2. Install dependencies
-   ```bash
-   # Add your installation commands here
-   ```
-
-3. Run the application
-   ```bash
-   # Add your run commands here
-   ```
-
-## 📁 Project Structure
-
-```
-PESU_EC_AIML_A_P05_Change_management_software_Geethika-Annam/
-├── src/                 # Source code
-├── docs/               # Documentation
-├── tests/              # Test files
-├── .github/            # GitHub workflows and templates
-├── README.md          # This file
-└── ...
+```text
+change_mgmt/
+├── .github/workflows/backend-ci.yml   # pytest, pylint, bandit, Vitest & build CI
+├── backend/
+│   ├── requirements.txt
+│   ├── src/
+│   │   ├── app.py                     # Flask app factory & blueprint registration
+│   │   ├── extensions.py              # Shared SQLAlchemy instance
+│   │   ├── models.py                  # User, Issue, Comment, Attachment, Notification, AuditLog
+│   │   └── routes/                    # issues, sla, reports, notifications
+│   └── tests/                         # pytest smoke & API lifecycle tests
+└── frontend/
+    ├── package.json
+    ├── vite.config.js
+    └── src/
+        ├── api/api.js                 # Unified REST API client
+        ├── auth/                      # AuthContext, ProtectedRoute, useAuth
+        ├── components/                # LoginPage, IssueForm, IssueList, charts, notifications
+        ├── pages/                     # Dashboard, SLA, Reports, Home
+        └── tests/LoginPage.test.jsx   # Login form rendering & validation tests
 ```
 
-## 🛠️ Development Guidelines
+## Quick Start
 
-### Branching Strategy
-- `main`: Production-ready code
-- `develop`: Development branch
-- `feature/*`: Feature branches
-- `bugfix/*`: Bug fix branches
-
-### Commit Messages
-Follow conventional commit format:
-- `feat:` New features
-- `fix:` Bug fixes
-- `docs:` Documentation changes
-- `style:` Code style changes
-- `refactor:` Code refactoring
-- `test:` Test-related changes
-
-### Code Review Process
-1. Create feature branch from `develop`
-2. Make changes and commit
-3. Create Pull Request to `develop`
-4. Request review from team members
-5. Merge after approval
-
-## 📚 Documentation
-
-- [API Documentation](docs/api.md)
-- [User Guide](docs/user-guide.md)
-- [Developer Guide](docs/developer-guide.md)
-
-## 🧪 Testing
+### Backend
 
 ```bash
-# Run tests
-npm test
-
-# Run tests with coverage
-npm run test:coverage
+cd backend
+python -m venv .venv
+source .venv/bin/activate   # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m src.app
 ```
 
-## 📄 License
+Runs on `http://127.0.0.1:8000` using SQLite by default. Set `DATABASE_URL` to connect to MySQL or PostgreSQL.
 
-This project is developed for educational purposes as part of the PES University UE23CS341A curriculum.
+### Frontend
 
----
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-**Course:** UE23CS341A  
-**Institution:** PES University  
-**Academic Year:** 2025  
-**Semester:** 5th Sem
+### Run Tests & Quality Checks
+
+```bash
+# Backend
+cd backend
+pytest -v --cov=src
+pylint src
+bandit -r src -ll
+
+# Frontend
+cd frontend
+npm test
+npm run build
+```
+
+## Team (UE23CS341A — PES University)
+
+- **[@PES2UG23AM031](https://github.com/PES2UG23AM031)** — Scrum Master & Full-Stack Developer
+- **[@PES2UG23AM033](https://github.com/PES2UG23AM033)** — Developer
+- **[@pes2ug23am039](https://github.com/pes2ug23am039)** — Developer
+- **[@pes2ug23am022](https://github.com/pes2ug23am022)** — Developer
