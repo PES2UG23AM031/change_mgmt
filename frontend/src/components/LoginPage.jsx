@@ -28,7 +28,7 @@ export default function LoginPage() {
   return (
     <div className="login-container">
       <h2>Change Management Login</h2>
-      <form onSubmit={handleSubmit}>
+      <form noValidate onSubmit={handleSubmit}>
         <label htmlFor="email">Email</label>
         <input aria-label="Email" id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} />
         <label htmlFor="password">Password</label>
